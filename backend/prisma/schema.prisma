@@ -1,0 +1,152 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  society
+  company
+  admin
+}
+
+enum Gender {
+  female
+  male
+}
+
+enum Status {
+  PENDING
+  ACCEPTED
+  NOT_ACCEPTED
+}
+
+enum Type {
+  ONSITE_FULLTIME
+  ONSITE_PARTTIME
+  ONSITE_INTERNSHIP
+  ONSITE_FREELANCE
+
+  REMOTE_FULLTIME
+  REMOTE_PARTTIME
+  REMOTE_INTERNSHIP
+  REMOTE_FREELANCE
+
+  HYBRID_FULLTIME
+  HYBRID_PARTTIME
+  HYBRID_INTERNSHIP
+  HYBRID_FREELANCE
+}
+
+enum Category {
+  WEBSITE
+  GRAPHIC_DESIGN
+  APPLICATION 
+  AI 
+  SOFTWARE
+  RESEARCH
+  CASE_STUDY
+  PHOTOGRAPHY
+  ANIMATION
+  VIDEOGRAPHY
+  ILLUSTRATION
+  GAME
+  FINANCE
+  BUSINESS_PLAN
+  OTHERS
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String @default("")
+  email String @unique @default("")
+  password String @default("")
+  role Role @default(admin)
+  company Company?
+  society Society?
+}
+
+model Company {
+  id Int @id @default(autoincrement())
+  city_region String @default("")
+  address String @default("")
+  phone String @default("")
+  file String @default("")
+  description String @default("")
+  user_id Int @unique
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  availablePosition AvailablePosition[]
+}
+
+model AvailablePosition {
+  id Int @id @default(autoincrement())
+  position_name String @default("")
+  filled Int @default(0)
+  capacity Int @default(0)
+  salary_min Int @default(0)
+  salary_max Int @default(0)
+  location String @default("")
+  description String @default("")
+  rules String @default("")
+  type Type @default(ONSITE_FULLTIME)
+  skills String[]
+  submission_start_date DateTime @default(now())
+  submission_end_date DateTime @default(now())
+  company_id Int 
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  positionApplied PositionApplied[]
+}
+
+model Society {
+  id Int @id @default(autoincrement())
+  city_region String @default("")
+  address String @default("")
+  phone String @default("")
+  file String @default("")
+  date_of_birth DateTime 
+  gender Gender
+  user_id Int @unique
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  portofolio Portofolio[]
+  positionApplied PositionApplied[]
+}
+
+model Portofolio {
+  id Int @id @default(autoincrement())
+  title String @default("")
+  skills String[]
+  description String @default("")
+  file String @default("")
+  link String @default("")
+  category Category @default(WEBSITE)
+  society_id Int 
+  society Society @relation(fields: [society_id], references: [id], onDelete: Cascade)
+}
+
+model PositionApplied {
+  id Int @id @default(autoincrement())
+  available_position Int
+  society_id Int
+  company_id Int
+  apply_date DateTime @default(now())
+  status Status @default(PENDING)
+  availablePosition AvailablePosition @relation(fields: [available_position], references: [id], onDelete: Cascade)
+  society Society @relation(fields: [society_id], references: [id])
+}
+
+model Regions {
+  id Int @id @default(autoincrement())
+  province_id Int @default(0)
+  regency String @default("")
+  type String @default("")
+}
+

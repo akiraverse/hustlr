@@ -1,0 +1,12 @@
+
+ERROR CASE 1:
+	throw new Error('@prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.');
+
+	Cause:
+		generator client {
+			provider = "prisma-client-js"
+			output   = "../src/generated/prisma" --> this part, it should have been commented
+		}
+
+	Solution:
+		output   = "../src/generated/prisma" --> should be commented or deleted
